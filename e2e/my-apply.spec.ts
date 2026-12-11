@@ -29,11 +29,11 @@ test.describe('我的申请 · 全部申请单据', () => {
     // 默认展示全部
     await expect(page.getByText('全部状态', { exact: true })).toBeVisible()
 
-    await page.getByText('全部状态', { exact: true }).click()
+    await page.locator('[data-role="filter-trigger"]').first().click()
     await expect(page.locator('[data-role="filter-option"]')).toHaveCount(5)
 
     await page.locator('[data-role="filter-option"]', { hasText: '已退回' }).click()
-    await expect(page.locator('[data-role="filter-trigger"]')).toHaveText('已退回')
+    await expect(page.locator('[data-role="filter-trigger"]').first()).toHaveText('已退回')
 
     // 等筛选后的列表加载完，所有卡片标签都应为「已退回」
     await expect(page.locator(TAG).first()).toBeVisible({ timeout: 15_000 })
@@ -56,7 +56,7 @@ test.describe('我的申请 · 全部申请单据', () => {
   })
 
   test('待审批单据可撤回', async ({ page }) => {
-    await page.getByText('全部状态', { exact: true }).click()
+    await page.locator('[data-role="filter-trigger"]').first().click()
     await page.locator('[data-role="filter-option"]', { hasText: '待审批' }).click()
     await expect(page.locator(CARD).first()).toBeVisible()
 

@@ -10,12 +10,6 @@ async function login(page: Page) {
   await page.waitForURL(/pages\/index\/index/, { timeout: 20_000 })
 }
 
-/** Taro 的 showModal 在 H5 上渲染成一层 DOM 弹窗，按文案点确认 */
-async function confirmModal(page: Page, text: string) {
-  const dialog = page.locator('.taro-modal, .nut-dialog, [class*="modal"]').filter({ hasText: text }).last()
-  await dialog.getByText(text, { exact: true }).last().click()
-}
-
 test.describe('日程与任务', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)

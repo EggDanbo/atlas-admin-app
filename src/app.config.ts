@@ -38,6 +38,13 @@ export default defineAppConfig({
       ],
     },
     {
+      root: 'pages/approve',
+      pages: [
+        'index',
+        'detail',
+      ],
+    },
+    {
       root: 'pages/contact',
       pages: [
         'index',

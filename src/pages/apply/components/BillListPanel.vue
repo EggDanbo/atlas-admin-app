@@ -4,12 +4,14 @@ import Taro from '@tarojs/taro'
 import { onMounted, ref } from 'vue'
 import { SpListStatus } from '@/components/SpListStatus'
 import { useListPage } from '@/hooks/list'
-import { apply as workflowApply } from '@/service/api/workflow'
+import { apply as workflowApply, approve as workflowApprove } from '@/service/api/workflow'
 import { routes } from '@/utils/router'
 import ApplyBillCard from './ApplyBillCard.vue'
 import styles from './BillListPanel.module.scss'
 
 const props = withDefaults(defineProps<{
+  /** apply：我的申请；approve：待我审批 */
+  mode?: 'apply' | 'approve'
   /** 只取某类单据（leave = 请假），不传则全部 */
   module?: string
   /** 搜索框占位文案 */
@@ -23,6 +25,7 @@ const props = withDefaults(defineProps<{
   /** 页脚说明 */
   footnote?: string
 }>(), {
+  mode: 'apply',
   module: undefined,
   placeholder: '搜索单号或类型',
   emptyText: '没有符合条件的申请单据',
@@ -40,16 +43,30 @@ const STATUS_OPTIONS: FilterOption[] = [
   { key: 'back', label: '已退回' },
 ]
 
-const active = ref('')
+/** 单据类型：与 mock 里的 biz_category 对齐 */
+const CATEGORY_OPTIONS: FilterOption[] = [
+  { key: '', label: '全部类型' },
+  { key: '费用', label: '费用' },
+  { key: '资产', label: '资产' },
+  { key: '人事', label: '人事' },
+  { key: '档案', label: '档案' },
+]
+
+const activeCategory = ref('')
+
+// 审批侧默认落在「待审批」：进来就该看见要处理的事，而不是全部单据
+const DEFAULT_STATUS = props.mode === 'approve' ? 'wait' : ''
+const active = ref(DEFAULT_STATUS)
 const keyword = ref('')
 
 const { list, total, loading, finished, isEmpty, queryModel, search, loadMore } = useListPage({
   api: {
-    search: params => workflowApply.search(params),
+    search: params => (props.mode === 'approve' ? workflowApprove.search(params) : workflowApply.search(params)),
   },
   createQueryModel: () => ({
     module: props.module,
-    status: undefined as string | undefined,
+    category: undefined as string | undefined,
+    status: (DEFAULT_STATUS || undefined) as string | undefined,
     filter: undefined as string | undefined,
   }),
   idField: 'id',
@@ -58,8 +75,10 @@ const { list, total, loading, finished, isEmpty, queryModel, search, loadMore } 
 
 function reload() {
   keyword.value = ''
-  active.value = ''
-  queryModel.status = undefined
+  active.value = DEFAULT_STATUS
+  activeCategory.value = ''
+  queryModel.status = DEFAULT_STATUS || undefined
+  queryModel.category = undefined
   queryModel.filter = undefined
   search()
 }
@@ -71,6 +90,11 @@ defineExpose({ refresh: () => search(), loadMore })
 
 function onStatusChange(option: FilterOption) {
   queryModel.status = option.key || undefined
+  search()
+}
+
+function onCategoryChange(option: FilterOption) {
+  queryModel.category = option.key || undefined
   search()
 }
 
@@ -88,7 +112,8 @@ function clearKeyword() {
 }
 
 function handleView(item: Recordable) {
-  Taro.navigateTo({ url: `${routes.myApplyDetail}?id=${item.id}` })
+  const url = props.mode === 'approve' ? routes.approveDetail : routes.myApplyDetail
+  Taro.navigateTo({ url: `${url}?id=${item.id}` })
 }
 
 function handleCreate() {
@@ -112,6 +137,12 @@ function handleCreate() {
         v-model="active"
         :options="STATUS_OPTIONS"
         @change="onStatusChange"
+      />
+
+      <SpFilterSelect
+        v-model="activeCategory"
+        :options="CATEGORY_OPTIONS"
+        @change="onCategoryChange"
       />
 
       <text :class="styles['filter-count']">

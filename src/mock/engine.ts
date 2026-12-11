@@ -244,11 +244,16 @@ function workflowList(params: Record<string, any>, mode: 'apply' | 'approve') {
   // 业务模块过滤：请假页只看 leave，加班看 overtime
   if (params.module)
     rows = rows.filter(r => r.biz_module === String(params.module))
+  // 单据类型：费用 / 资产 / 人事 / 档案
+  if (params.category)
+    rows = rows.filter(r => r.biz_category === String(params.category))
   const status = params.status
   if (mode === 'approve') {
     const key = status || 'wait'
     if (key === 'wait')
-      rows = rows.filter(r => ['待审批', '审批中'].includes(r.status))
+      rows = rows.filter(r => r.status === '待审批')
+    else if (key === 'progressing')
+      rows = rows.filter(r => r.status === '审批中')
     else if (key === 'pass')
       rows = rows.filter(r => r.status === '已通过')
     else if (key === 'back')
@@ -273,6 +278,14 @@ function hhmm(offsetMinutes = 0) {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
+
+/**
+ * 审批意见
+ *
+ * 处理动作只改单据状态的话，详情里那一步永远显示预置的示例意见 ——
+ * 审批人写的内容就白写了。这里按单据 id 记一份，详情渲染时覆盖对应节点。
+ */
+const APPROVAL_NOTES = new Map<string, { action: string, remark: string, time: string }>()
 
 /** 根据单据状态生成审批流节点 */
 function buildFlow(row: Record<string, any>) {
@@ -319,7 +332,19 @@ function buildFlow(row: Record<string, any>) {
 function workflowDetail(params: Record<string, any>) {
   const id = String(params.id || '')
   const row = WORKFLOW_ITEMS.find(r => r.id === id || r.biz_id === id) || WORKFLOW_ITEMS[0]
-  return resultSuccess({ ...row, steps: buildFlow(row) })
+  const steps = buildFlow(row)
+  const note = APPROVAL_NOTES.get(row.id)
+  if (note) {
+    // 处理人那一步（第 2 个节点）换成真实意见
+    const step = steps[1]
+    if (step) {
+      step.handler = DEMO_USER.name
+      step.time = note.time
+      step.remark = note.remark || (note.action === 'back' ? '不同意，退回修改' : '同意')
+      step.state = note.action === 'back' ? 'error' : 'done'
+    }
+  }
+  return resultSuccess({ ...row, steps })
 }
 
 function messageList(params: Record<string, any>) {
@@ -522,6 +547,8 @@ export function respond(method: AlovaMethodLike, elements?: { data?: any }): any
   }
   if (path.includes('workflow/approve/search'))
     return workflowList(params, 'approve')
+  if (path.includes('workflow/approve/get'))
+    return workflowDetail(params)
   if (path.includes('workflow/approve/process')) {
     const id = String(params.id || '')
     const action = String(params.action || 'pass')
@@ -533,6 +560,11 @@ export function respond(method: AlovaMethodLike, elements?: { data?: any }): any
     row.status = action === 'back' ? '已退回' : '已通过'
     row.title = `${row.biz_title}${row.status}`
     row.utime = hhmm()
+    APPROVAL_NOTES.set(row.id, {
+      action,
+      remark: String(params.remark || '').trim(),
+      time: hhmm(),
+    })
     return resultSuccess('处理成功')
   }
   if (path.includes('workflow/'))

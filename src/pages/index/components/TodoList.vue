@@ -27,7 +27,7 @@ onMounted(() => getList())
 
 /** 进消息中心时带上「待办」类型，免去再筛一次 */
 function goTodoList() {
-  Taro.navigateTo({ url: `${routes.userMessage}?types=0` })
+  Taro.navigateTo({ url: routes.approve })
 }
 
 function handleMore() {

@@ -39,16 +39,17 @@ test.describe('工作台 · 管理菜单', () => {
     await expect(page.getByText(/^\d{2}-\d{2}$/).first()).toBeVisible({ timeout: 15_000 })
   })
 
-  test('待办「查看全部」进消息中心并自动筛成待办', async ({ page }) => {
+  test('待办「查看全部」进待我审批', async ({ page }) => {
+    // 工作台的待办本来就是待审批的单据，点「查看全部」直接进审批列表，
+    // 比绕到消息中心再筛一次少一步
     await page.getByText('查看全部').first().click()
-    await page.waitForURL(/pages\/user\/message\/index\?types=0/, { timeout: 20_000 })
+    await page.waitForURL(/pages\/approve\/index/, { timeout: 20_000 })
 
-    // 筛选器回显「待办」，列表面板只剩待办消息
     const current = page.locator('.taro_page:visible')
-    await expect(current.getByText('待办', { exact: true }).first()).toBeVisible()
-    await expect(current.getByText('差旅费报销待你审批').first()).toBeVisible()
-    // 通知类不应出现在待办筛选结果里（避免命中工作台里同名的隐藏节点）
-    await expect(current.getByText('系统维护通知')).toHaveCount(0)
+    await expect(current.getByText('待我审批').first()).toBeVisible()
+    await expect(current.locator('[class*="ApplyBillCard-module__card___"]').first()).toBeVisible()
+    // 默认筛「待审批」，处理完的单据不该混进来
+    await expect(current.getByText('已通过').first()).toHaveCount(0)
   })
 
   test('通讯录支持按姓名搜索', async ({ page }) => {

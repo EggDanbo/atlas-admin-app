@@ -25,6 +25,8 @@ export const routes = {
   userMessage: '/pages/user/message/index',
   myApply: '/pages/apply/list',
   myApplyDetail: '/pages/apply/detail',
+  approve: '/pages/approve/index',
+  approveDetail: '/pages/approve/detail',
   minePreview: '/pages/mine/preview/index',
 } as const
 

@@ -11,6 +11,13 @@ export default {
     return request.Post<Service.ResultPage<Recordable>>(`${url}/search`, data || {})
   },
   /**
+   * 单据详情（含审批流节点）
+   * @param id 单据 id
+   */
+  get: (id: string) => {
+    return request.Get<Service.Result<Recordable>>(`${url}/get`, { params: { id } })
+  },
+  /**
    * 审批/退回
    * @param data 请求数据
    */
