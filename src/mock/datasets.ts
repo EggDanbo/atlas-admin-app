@@ -627,3 +627,45 @@ export const CONTACT_GROUPS = [
     ],
   },
 ]
+
+/* ==================== 日程与任务 ==================== */
+
+/**
+ * 日程 / 任务的时间按「今天」推算
+ *
+ * 写死具体日期的话，演示过几天打开就全是过期数据；这里统一以当天为基准，
+ * 打开永远是「这周有安排、有活要干」的状态。
+ */
+function dayText(offsetDays: number, hour: number, minute = 0): string {
+  const d = new Date()
+  d.setDate(d.getDate() + offsetDays)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(hour)}:${pad(minute)}`
+}
+
+export const SCHEDULES = [
+  { id: 'sch-1', title: '部门周例会', type: '会议', location: '三号会议室', owner: '王建国', attendees: '研发中心全员', start_time: dayText(0, 9, 30), end_time: dayText(0, 10, 30) },
+  { id: 'sch-2', title: '客户方案评审', type: '会议', location: '一号会议室', owner: '张启明', attendees: '销售部、产品部', start_time: dayText(0, 14, 0), end_time: dayText(0, 16, 0) },
+  { id: 'sch-3', title: '天津分公司出差', type: '出差', location: '天津', owner: '李慧敏', attendees: '李慧敏、陈思远', start_time: dayText(1, 7, 0), end_time: dayText(1, 19, 0) },
+  { id: 'sch-4', title: '供应商年度洽谈', type: '会议', location: '二号会议室', owner: '陈思远', attendees: '采购部、财务部', start_time: dayText(1, 15, 0), end_time: dayText(1, 17, 0) },
+  { id: 'sch-5', title: '新员工入职培训', type: '培训', location: '多功能厅', owner: '李慧敏', attendees: '12 名新员工', start_time: dayText(2, 9, 0), end_time: dayText(2, 17, 0) },
+  { id: 'sch-6', title: '季度经营分析会', type: '会议', location: '一号会议室', owner: '张启明', attendees: '总监及以上', start_time: dayText(3, 14, 0), end_time: dayText(3, 16, 30) },
+  { id: 'sch-7', title: '仓库盘点', type: '其他', location: '城北物流园', owner: '刘晓东', attendees: '资产管理部', start_time: dayText(4, 8, 30), end_time: dayText(4, 17, 0) },
+  { id: 'sch-8', title: '信息安全培训', type: '培训', location: '多功能厅', owner: '王建国', attendees: '全体员工', start_time: dayText(5, 15, 0), end_time: dayText(5, 16, 30) },
+  { id: 'sch-9', title: '月度述职', type: '会议', location: '一号会议室', owner: '张启明', attendees: '各部门负责人', start_time: dayText(-2, 9, 0), end_time: dayText(-2, 12, 0) },
+]
+
+export const TASKS = [
+  { id: 'task-1', title: '完成 Q4 经营分析报告', assignee: '陈思远', creator: '张启明', due_date: dayText(3, 18), priority: '高', status: '进行中', progress: 60 },
+  { id: 'task-2', title: '梳理 2027 年度培训需求', assignee: '李慧敏', creator: '张启明', due_date: dayText(6, 18), priority: '中', status: '进行中', progress: 35 },
+  { id: 'task-3', title: '资产台账与实物核对', assignee: '刘晓东', creator: '王建国', due_date: dayText(10, 18), priority: '中', status: '待开始', progress: 0 },
+  { id: 'task-4', title: '供应商准入资料归档', assignee: '陈思远', creator: '王建国', due_date: dayText(8, 18), priority: '低', status: '待开始', progress: 0 },
+  { id: 'task-5', title: '新版差旅制度宣贯', assignee: '李慧敏', creator: '张启明', due_date: dayText(-1, 18), priority: '中', status: '待验收', progress: 95 },
+  { id: 'task-6', title: '办公区网络改造验收', assignee: '王建国', creator: '张启明', due_date: dayText(2, 18), priority: '高', status: '待验收', progress: 90 },
+  { id: 'task-7', title: '年度合同台账整理', assignee: '陈思远', creator: '张启明', due_date: dayText(-3, 18), priority: '高', status: '已完成', progress: 100 },
+  { id: 'task-8', title: '员工考勤数据核对', assignee: '李慧敏', creator: '王建国', due_date: dayText(-6, 18), priority: '低', status: '已完成', progress: 100 },
+  { id: 'task-9', title: '安全生产隐患排查', assignee: '王建国', creator: '张启明', due_date: dayText(5, 18), priority: '高', status: '进行中', progress: 45 },
+  { id: 'task-10', title: '十周年活动方案初稿', assignee: '李慧敏', creator: '张启明', due_date: dayText(15, 18), priority: '中', status: '待开始', progress: 0 },
+]
+
+export const TASK_STATUSES = ['待开始', '进行中', '待验收', '已完成'] as const
+export const SCHEDULE_TYPES = ['会议', '出差', '培训', '其他'] as const

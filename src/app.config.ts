@@ -64,6 +64,18 @@ export default defineAppConfig({
       ],
     },
     {
+      root: 'pages/schedule',
+      pages: [
+        'index',
+      ],
+    },
+    {
+      root: 'pages/task',
+      pages: [
+        'index',
+      ],
+    },
+    {
       root: 'pages/mine/profile',
       pages: [
         'index',

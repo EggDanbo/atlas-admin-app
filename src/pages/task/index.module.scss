@@ -1,0 +1,285 @@
+.page {
+  min-height: 100%;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  background-color: #f5f6fa;
+}
+
+/* 状态筛选 */
+.filters {
+  padding: 16px 0 4px;
+  white-space: nowrap;
+}
+
+.filter {
+  display: inline-block;
+  padding: 12px 26px;
+  margin-left: 12px;
+  border-radius: 999px;
+  background-color: #fff;
+  font-size: 22px;
+  color: #6b7280;
+
+  &:first-child {
+    margin-left: 16px;
+  }
+
+  &:last-child {
+    margin-right: 16px;
+  }
+
+  &--active {
+    background: linear-gradient(150deg, #4f46e5, #7c6cf6);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.tip {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 22px;
+  color: #9aa0b4;
+}
+
+/* 任务卡片 */
+.card {
+  margin: 14px 16px 0;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background-color: #fff;
+  box-shadow: 0 8px 24px rgba(23, 23, 64, 0.05);
+
+  &:active {
+    opacity: 0.88;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1c1c2e;
+}
+
+.priority {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 21px;
+  color: #6b7280;
+}
+
+.due {
+  &--overdue {
+    color: #dc2626;
+    font-weight: 600;
+  }
+}
+
+.dot {
+  color: #cbd0dd;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #eef1f7;
+  overflow: hidden;
+}
+
+.progress-inner {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #7c6cf6);
+}
+
+.progress-text {
+  flex-shrink: 0;
+  font-size: 19px;
+  color: #9aa0b4;
+}
+
+/* 新建按钮 */
+.fab {
+  position: fixed;
+  right: 32px;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #4f46e5, #7c6cf6);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.36);
+  z-index: 20;
+}
+
+.fab-plus {
+  font-size: 52px;
+  font-weight: 300;
+  line-height: 1;
+  color: #fff;
+}
+
+/* 弹层 */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 28px 12px;
+}
+
+.sheet-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1c1c2e;
+}
+
+.sheet-close {
+  flex-shrink: 0;
+  font-size: 22px;
+  color: #9aa0b4;
+}
+
+.sheet-body {
+  padding: 0 28px;
+  max-height: 58vh;
+}
+
+.sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.row--block {
+  padding: 18px 0;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.label {
+  width: 110px;
+  flex-shrink: 0;
+  font-size: 24px;
+  color: #6b7280;
+}
+
+.value {
+  font-size: 26px;
+  color: #1c1c2e;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  color: #1c1c2e;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.chip {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background-color: #f2f4fa;
+  font-size: 22px;
+  color: #4b5563;
+
+  &--active {
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-weight: 600;
+  }
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #4f46e5, #7c6cf6);
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
+
+  &--done {
+    background: linear-gradient(150deg, #0d9488, #14b8a6);
+  }
+
+  &--disabled {
+    opacity: 0.6;
+  }
+}
+
+.danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  border-radius: 18px;
+  background-color: #fef2f2;
+  font-size: 26px;
+  color: #dc2626;
+}
+
+.sheet-foot {
+  padding: 20px 28px calc(24px + env(safe-area-inset-bottom, 0px));
+}

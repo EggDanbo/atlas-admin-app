@@ -16,6 +16,8 @@ export const routes = {
   ruleDetail: '/pages/rules/detail',
   ruleEdit: '/pages/rules/edit',
   board: '/pages/board/index',
+  schedule: '/pages/schedule/index',
+  task: '/pages/task/index',
   team: '/pages/team/index',
   profile: '/pages/mine/profile/index',
   password: '/pages/mine/password/index',

@@ -1,0 +1,294 @@
+.page {
+  min-height: 100%;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  background-color: #f5f6fa;
+}
+
+/* 日期条 */
+.days {
+  padding: 16px 0 4px;
+  white-space: nowrap;
+}
+
+.day {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 92px;
+  padding: 14px 0 12px;
+  margin-left: 12px;
+  border-radius: 18px;
+  background-color: #fff;
+  box-shadow: 0 6px 18px rgba(23, 23, 64, 0.04);
+
+  &--active {
+    background: linear-gradient(160deg, #4f46e5, #7c6cf6);
+
+    .day-label,
+    .day-num {
+      color: #fff;
+    }
+  }
+
+  &:first-child {
+    margin-left: 16px;
+  }
+
+  &:last-child {
+    margin-right: 16px;
+  }
+}
+
+.day-label {
+  font-size: 19px;
+  color: #8a90a3;
+}
+
+.day-num {
+  font-size: 30px;
+  font-weight: 600;
+  color: #1c1c2e;
+}
+
+/* 概览 */
+.summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20px 22px 0;
+}
+
+.summary-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #1c1c2e;
+}
+
+.summary-count {
+  font-size: 20px;
+  color: #9aa0b4;
+}
+
+.tip {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 22px;
+  color: #9aa0b4;
+}
+
+/* 日程卡片 */
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 14px 16px 0;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background-color: #fff;
+  box-shadow: 0 8px 24px rgba(23, 23, 64, 0.05);
+}
+
+.time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 74px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.time-start {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1c1c2e;
+}
+
+.time-end {
+  font-size: 19px;
+  color: #9aa0b4;
+}
+
+.time-line {
+  width: 2px;
+  height: 16px;
+  background-color: #e8eaf2;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.main-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #1c1c2e;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.type {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 21px;
+  color: #6b7280;
+}
+
+.dot {
+  color: #cbd0dd;
+}
+
+.attendees {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  color: #9aa0b4;
+}
+
+.del {
+  flex-shrink: 0;
+  padding: 6px 0 6px 12px;
+  font-size: 20px;
+  color: #dc2626;
+}
+
+/* 新建按钮 */
+.fab {
+  position: fixed;
+  right: 32px;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #4f46e5, #7c6cf6);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.36);
+  z-index: 20;
+}
+
+.fab-plus {
+  font-size: 52px;
+  font-weight: 300;
+  line-height: 1;
+  color: #fff;
+}
+
+/* 新建弹层 */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 28px 12px;
+}
+
+.sheet-title {
+  font-size: 30px;
+  font-weight: 600;
+  color: #1c1c2e;
+}
+
+.sheet-close {
+  font-size: 22px;
+  color: #9aa0b4;
+}
+
+.sheet-body {
+  padding: 0 28px;
+  max-height: 58vh;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.row--block {
+  padding: 18px 0;
+  border-bottom: 1px solid #f0f2f7;
+}
+
+.label {
+  width: 110px;
+  flex-shrink: 0;
+  font-size: 24px;
+  color: #6b7280;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  color: #1c1c2e;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.chip {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background-color: #f2f4fa;
+  font-size: 22px;
+  color: #4b5563;
+
+  &--active {
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-weight: 600;
+  }
+}
+
+.sheet-foot {
+  padding: 20px 28px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #4f46e5, #7c6cf6);
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
+
+  &--disabled {
+    opacity: 0.6;
+  }
+}

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  Checklist,
+  Clock,
   Date,
   Edit,
   Marshalling,
@@ -30,6 +32,8 @@ interface MenuItem {
 const menuList: MenuItem[] = [
   { icon: Setting, label: '考勤规则', color: '#4f46e5', bg: '#eef2ff', url: routes.ruleList },
   { icon: Order, label: '我的申请', color: '#e11d48', bg: '#fff1f2', url: routes.myApply },
+  { icon: Clock, label: '我的日程', color: '#0f766e', bg: '#ecfdf5', url: routes.schedule },
+  { icon: Checklist, label: '任务', color: '#b45309', bg: '#fff7ed', url: routes.task },
   { icon: Edit, label: '请假申请', color: '#0d9488', bg: '#ecfdf5', url: routes.applyLeave },
   { icon: People, label: '组织通讯录', color: '#d97706', bg: '#fffbeb', url: routes.contact },
   { icon: My, label: '成员管理', color: '#7c3aed', bg: '#f5f3ff', url: routes.team },

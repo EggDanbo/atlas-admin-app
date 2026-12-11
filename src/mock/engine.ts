@@ -13,6 +13,9 @@ import {
   ENUMS,
   MESSAGES,
   PERMISSION_TREE,
+  SCHEDULES,
+  TASK_STATUSES,
+  TASKS,
   TEAM_TREE,
   USER_GROUPS,
   USER_PERMISSIONS,
@@ -630,6 +633,101 @@ export function respond(method: AlovaMethodLike, elements?: { data?: any }): any
   }
   if (path.includes('staff/checkin/usergroup'))
     return resultSuccess(USER_GROUPS)
+  // ==================== 日程与任务 ====================
+  // 移动端只做「看 + 加 + 删」，状态流转在任务卡片上直接推
+  if (path.startsWith('office/schedule/list')) {
+    const date = String(params.date || '').trim()
+    let rows = [...SCHEDULES]
+    if (date)
+      rows = rows.filter(item => item.start_time.startsWith(date))
+    rows.sort((a, b) => a.start_time.localeCompare(b.start_time))
+    return paged(rows, params)
+  }
+  if (path.startsWith('office/schedule/save')) {
+    const id = String(params.id || '')
+    const existed = SCHEDULES.find(item => item.id === id)
+    const patch = {
+      title: String(params.title || '').trim(),
+      type: String(params.type || '会议'),
+      location: String(params.location || ''),
+      owner: String(params.owner || ''),
+      attendees: String(params.attendees || ''),
+      start_time: String(params.start_time || ''),
+      end_time: String(params.end_time || ''),
+    }
+    if (!patch.title)
+      return resultError('请填写日程标题')
+    if (existed) {
+      Object.assign(existed, patch)
+      return resultSuccess(existed.id)
+    }
+    const newId = `sch-${Date.now()}`
+    SCHEDULES.unshift({ id: newId, ...patch })
+    return resultSuccess(newId)
+  }
+  if (path.startsWith('office/schedule/delete')) {
+    const index = SCHEDULES.findIndex(item => item.id === String(params.id))
+    if (index < 0)
+      return resultError('日程不存在')
+    SCHEDULES.splice(index, 1)
+    return resultSuccess(true)
+  }
+
+  if (path.startsWith('office/task/list')) {
+    const status = String(params.status || '').trim()
+    let rows = [...TASKS]
+    if (status)
+      rows = rows.filter(item => item.status === status)
+    return paged(rows, params)
+  }
+  if (path.startsWith('office/task/save')) {
+    const id = String(params.id || '')
+    const existed = TASKS.find(item => item.id === id)
+    if (existed) {
+      if (params.status !== undefined) {
+        const status = String(params.status)
+        if (TASK_STATUSES.includes(status as any)) {
+          existed.status = status
+          if (status === '已完成')
+            existed.progress = 100
+          if (status === '待开始')
+            existed.progress = 0
+        }
+      }
+      if (params.title !== undefined)
+        existed.title = String(params.title).trim()
+      if (params.assignee !== undefined)
+        existed.assignee = String(params.assignee)
+      if (params.priority !== undefined)
+        existed.priority = String(params.priority)
+      if (params.due_date !== undefined)
+        existed.due_date = String(params.due_date)
+      return resultSuccess(existed.id)
+    }
+    const title = String(params.title || '').trim()
+    if (!title)
+      return resultError('请填写任务标题')
+    const newId = `task-${Date.now()}`
+    TASKS.unshift({
+      id: newId,
+      title,
+      assignee: String(params.assignee || '待认领'),
+      creator: DEMO_USER.name,
+      due_date: String(params.due_date || hhmm(3 * 24 * 60)),
+      priority: String(params.priority || '中'),
+      status: '待开始',
+      progress: 0,
+    })
+    return resultSuccess(newId)
+  }
+  if (path.startsWith('office/task/delete')) {
+    const index = TASKS.findIndex(item => item.id === String(params.id))
+    if (index < 0)
+      return resultError('任务不存在')
+    TASKS.splice(index, 1)
+    return resultSuccess(true)
+  }
+
   // ==================== 考勤规则（管理端） ====================
   if (path.startsWith('rules/list')) {
     let rows = ATTENDANCE_RULES
