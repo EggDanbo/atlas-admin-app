@@ -332,3 +332,59 @@
   font-size: 23px;
   color: #6b7280;
 }
+
+/* 退回原因 */
+.reject {
+  margin: 16px 16px 0;
+  padding: 24px 26px;
+  border-radius: 18px;
+  border-left: 4px solid #dc2626;
+  background-color: #fef2f2;
+}
+
+.reject-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reject-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.reject-meta {
+  font-size: 20px;
+  color: #ef8f8f;
+}
+
+.reject-text {
+  display: block;
+  margin-top: 12px;
+  font-size: 24px;
+  line-height: 1.6;
+  color: #7f1d1d;
+}
+
+/* 常用退回原因 */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.preset {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background-color: #fef2f2;
+  font-size: 22px;
+  color: #b91c1c;
+
+  &--active {
+    background-color: #fee2e2;
+    font-weight: 600;
+  }
+}

@@ -92,10 +92,17 @@ function handleRevoke() {
 
 /* ---------------- 审批动作 ---------------- */
 
+/** 常用退回原因：手机上打字慢，点一下再补两句更快 */
+const REJECT_PRESETS = ['发票缺失', '金额与附件不符', '审批附件不全', '不符合报销制度']
+
 const sheetVisible = ref(false)
 const sheetAction = ref<'pass' | 'back'>('pass')
 const remark = ref('')
 const submitting = ref(false)
+
+function applyPreset(text: string) {
+  remark.value = remark.value.includes(text) ? remark.value : `${remark.value}${remark.value ? '；' : ''}${text}`
+}
 
 function openSheet(action: 'pass' | 'back') {
   sheetAction.value = action
@@ -170,6 +177,21 @@ async function submit() {
           :value="row.value"
         />
       </SpCard>
+
+      <!-- 退回原因：被退回的单据单独拎出来，不埋在流程节点里 -->
+      <view v-if="detail.status === '已退回' && detail.reject_reason" :class="styles.reject">
+        <view :class="styles['reject-head']">
+          <text :class="styles['reject-title']">
+            退回原因
+          </text>
+          <text :class="styles['reject-meta']">
+            {{ detail.reject_by || '审批人' }} · {{ detail.reject_time || '—' }}
+          </text>
+        </view>
+        <text :class="styles['reject-text']">
+          {{ detail.reject_reason }}
+        </text>
+      </view>
 
       <!-- 审批流程 -->
       <SpCard title="审批流程" :hint="detail.status" variant="detail">
@@ -255,6 +277,17 @@ async function submit() {
             <text :class="styles['sheet-label']">
               {{ sheetAction === 'back' ? '退回原因（必填）' : '审批意见（选填）' }}
             </text>
+
+            <view v-if="sheetAction === 'back'" :class="styles.presets">
+              <text
+                v-for="preset in REJECT_PRESETS"
+                :key="preset"
+                :class="[styles.preset, remark.includes(preset) && styles['preset--active']]"
+                @click="applyPreset(preset)"
+              >
+                {{ preset }}
+              </text>
+            </view>
             <textarea
               v-model="remark"
               :class="styles['sheet-input']"

@@ -560,11 +560,20 @@ export function respond(method: AlovaMethodLike, elements?: { data?: any }): any
     row.status = action === 'back' ? '已退回' : '已通过'
     row.title = `${row.biz_title}${row.status}`
     row.utime = hhmm()
-    APPROVAL_NOTES.set(row.id, {
-      action,
-      remark: String(params.remark || '').trim(),
-      time: hhmm(),
-    })
+    const remark = String(params.remark || '').trim()
+    APPROVAL_NOTES.set(row.id, { action, remark, time: hhmm() })
+    // 退回原因要跟着单据走：申请人翻详情时得看到「为什么被打回来」
+    const target = row as Record<string, any>
+    if (action === 'back') {
+      target.reject_reason = remark
+      target.reject_by = DEMO_USER.name
+      target.reject_time = hhmm()
+    }
+    else {
+      delete target.reject_reason
+      delete target.reject_by
+      delete target.reject_time
+    }
     return resultSuccess('处理成功')
   }
   if (path.includes('workflow/'))

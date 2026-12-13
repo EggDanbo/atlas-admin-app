@@ -57,6 +57,38 @@ test.describe('审批与单据', () => {
     await expect(page.locator(CARD).filter({ hasText: no })).toHaveCount(0)
   })
 
+  test('退回：原因必填，且写进详情', async ({ page }) => {
+    await page.goto('pages/approve/index', { waitUntil: 'networkidle' })
+    const first = page.locator(CARD).first()
+    const no = ((await first.textContent())?.match(/WF-\d+-\d+/) || [''])[0]
+    await first.click()
+    await page.waitForURL(/pages\/approve\/detail/, { timeout: 20_000 })
+
+    await page.getByText('退回', { exact: true }).click()
+    const box = page.getByPlaceholder('请说明需要修改的地方')
+
+    // 不填原因直接退回：拦下，弹层不关
+    await page.getByText('确认退回').click()
+    await expect(page.getByText('退回请填写原因')).toBeVisible()
+    await expect(box).toBeVisible()
+
+    // 点常用原因会填进去，再补齐一句
+    await page.getByText('发票缺失', { exact: true }).click()
+    await expect(box).toHaveValue(/发票缺失/)
+    await box.fill('发票缺失，且金额与附件不符，请补充后重新提交')
+    await page.getByText('确认退回').click()
+    await expect(page.getByText('已退回')).toBeVisible({ timeout: 10_000 })
+
+    // 回到列表，按「已退回」找回这张单，详情里应能看到原因
+    await page.waitForURL(/pages\/approve\/index/, { timeout: 20_000 })
+    await pickFilter(page, 0, '已退回')
+    await page.locator(CARD).filter({ hasText: no }).first().click()
+    await page.waitForURL(/pages\/approve\/detail/, { timeout: 20_000 })
+
+    await expect(page.getByText('退回原因')).toBeVisible()
+    await expect(page.getByText(/请补充后重新提交/).first()).toBeVisible()
+  })
+
   test('我的申请：按单据类型筛选', async ({ page }) => {
     await page.goto('pages/apply/list', { waitUntil: 'networkidle' })
     await expect(page.locator(CARD).first()).toBeVisible()
