@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Taro, { useDidShow } from '@tarojs/taro'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { showToast } from '@/components/SpToast'
 import { apply as workflowApply, approve as workflowApprove } from '@/service/api/workflow'
 import { safeBack } from '@/utils/auth'
@@ -24,11 +24,17 @@ const props = withDefaults(defineProps<{
 const detail = ref<Recordable | null>(null)
 const loading = ref(true)
 
+/** 防止 mounted 与 didShow 同时触发时打两次接口 */
+let inFlight = false
+
 async function load() {
   if (!props.id) {
     loading.value = false
     return
   }
+  if (inFlight)
+    return
+  inFlight = true
   loading.value = true
   const { isSuccess, data } = props.mode === 'approve'
     ? await workflowApprove.get(props.id)
@@ -36,8 +42,11 @@ async function load() {
   if (isSuccess && data)
     detail.value = data
   loading.value = false
+  inFlight = false
 }
 
+// 子组件里的 useDidShow 在直接打开链接时可能赶不上首次 onShow，首屏自己拉一次
+onMounted(() => void load())
 useDidShow(() => void load())
 
 const steps = computed<Recordable[]>(() => detail.value?.steps || [])
@@ -88,6 +97,60 @@ function handleRevoke() {
       setTimeout(safeBack, 800)
     }
   })
+}
+
+/* ---------------- 补充退回原因 ---------------- */
+
+/** 一键补原因用的默认文案：按类别给一条能直接用的 */
+const DEFAULT_REASONS: Record<string, string> = {
+  费用: '发票缺失或金额与附件不符，请补充凭证后重新提交',
+  资产: '领用部门与资产编号填写不完整，请补齐后重新提交',
+  人事: '请假天数与排班冲突，请调整后重新提交',
+  档案: '借阅用途与归还日期未填写，请补充后重新提交',
+}
+
+const reasonVisible = ref(false)
+const reasonDraft = ref('')
+const reasonSaving = ref(false)
+
+/** 只有审批人能补：申请人不能替审批人写原因 */
+const canSupplement = computed(() => props.mode === 'approve'
+  && detail.value?.status === '已退回'
+  && !detail.value?.reject_reason)
+
+/** 快捷短语：已在里面就视为选中，不重复追加 */
+function applyReasonPreset(text: string) {
+  reasonDraft.value = reasonDraft.value.includes(text) ? reasonDraft.value : `${reasonDraft.value}${reasonDraft.value ? '；' : ''}${text}`
+}
+
+function openReasonSheet() {
+  reasonDraft.value = DEFAULT_REASONS[String(detail.value?.biz_category)] || '资料不完整，请补充后重新提交'
+  reasonVisible.value = true
+}
+
+async function saveReason() {
+  if (reasonSaving.value)
+    return
+  if (!reasonDraft.value.trim()) {
+    showToast('请填写退回原因')
+    return
+  }
+
+  reasonSaving.value = true
+  const { isSuccess, message } = await workflowApprove.supplement({
+    id: props.id,
+    remark: reasonDraft.value.trim(),
+  })
+  reasonSaving.value = false
+
+  if (!isSuccess) {
+    showToast(message || '保存失败')
+    return
+  }
+
+  reasonVisible.value = false
+  showToast('已补充退回原因')
+  await load()
 }
 
 /* ---------------- 审批动作 ---------------- */
@@ -188,9 +251,14 @@ async function submit() {
             {{ detail.reject_by ? `${detail.reject_by} · ${detail.reject_time || '—'}` : '未记录处理人' }}
           </text>
         </view>
-        <text :class="[styles['reject-text'], !detail.reject_reason && styles['reject-text--empty']]">
-          {{ detail.reject_reason || '未填写' }}
-        </text>
+        <view :class="styles['reject-body']">
+          <text :class="[styles['reject-text'], !detail.reject_reason && styles['reject-text--empty']]">
+            {{ detail.reject_reason || '未填写' }}
+          </text>
+          <text v-if="canSupplement" :class="styles['reject-fill']" @click="openReasonSheet">
+            一键补原因
+          </text>
+        </view>
       </view>
 
       <!-- 审批流程 -->
@@ -260,6 +328,61 @@ async function submit() {
       </view>
 
       <nut-popup
+        v-model:visible="reasonVisible"
+        position="bottom"
+        round
+        :z-index="2100"
+        :style="{ backgroundColor: '#fff' }"
+      >
+        <view :class="styles.sheet">
+          <view :class="styles['sheet-head']">
+            <text :class="styles['sheet-title']">
+              补充退回原因
+            </text>
+            <text :class="styles['sheet-close']" @click="reasonVisible = false">
+              关闭
+            </text>
+          </view>
+
+          <view :class="styles['sheet-body']">
+            <text :class="styles['sheet-label']">
+              退回原因（会推送给申请人）
+            </text>
+
+            <view :class="styles.presets">
+              <text
+                v-for="preset in REJECT_PRESETS"
+                :key="preset"
+                :class="[styles.preset, reasonDraft.includes(preset) && styles['preset--active']]"
+                @click="applyReasonPreset(preset)"
+              >
+                {{ preset }}
+              </text>
+            </view>
+
+            <view :class="styles['sheet-input']">
+              <nut-textarea
+                v-model="reasonDraft"
+                text-align="left"
+                :rows="5"
+                :max-length="100"
+                placeholder="请说明退回原因，申请人会看到"
+              />
+            </view>
+          </view>
+
+          <view :class="styles['sheet-foot']">
+            <view
+              :class="[styles['sheet-submit'], styles['sheet-submit--back'], reasonSaving && styles['sheet-submit--disabled']]"
+              @click="saveReason"
+            >
+              {{ reasonSaving ? '保存中…' : '保存原因' }}
+            </view>
+          </view>
+        </view>
+      </nut-popup>
+
+      <nut-popup
         v-model:visible="sheetVisible"
         position="bottom"
         round
@@ -291,12 +414,15 @@ async function submit() {
                 {{ preset }}
               </text>
             </view>
-            <textarea
-              v-model="remark"
-              :class="styles['sheet-input']"
-              :placeholder="sheetAction === 'back' ? '请说明需要修改的地方' : '如：情况属实，同意'"
-              maxlength="100"
-            />
+            <view :class="styles['sheet-input']">
+              <nut-textarea
+                v-model="remark"
+                text-align="left"
+                :rows="5"
+                :max-length="100"
+                :placeholder="sheetAction === 'back' ? '请说明需要修改的地方' : '如：情况属实，同意'"
+              />
+            </view>
           </view>
 
           <view :class="styles['sheet-foot']">

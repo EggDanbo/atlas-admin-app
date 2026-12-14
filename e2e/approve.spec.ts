@@ -65,18 +65,20 @@ test.describe('审批与单据', () => {
     await page.waitForURL(/pages\/approve\/detail/, { timeout: 20_000 })
 
     await page.getByText('退回', { exact: true }).click()
-    const box = page.getByPlaceholder('请说明需要修改的地方')
+    // 补原因与退回是两个弹层，快捷原因只点「退回修改」这个里的
+    const backSheet = page.locator('.nut-popup').filter({ hasText: '退回修改' })
+    const box = backSheet.getByPlaceholder('请说明需要修改的地方')
 
     // 不填原因直接退回：拦下，弹层不关
-    await page.getByText('确认退回').click()
+    await backSheet.getByText('确认退回').click()
     await expect(page.getByText('退回请填写原因')).toBeVisible()
     await expect(box).toBeVisible()
 
     // 点常用原因会填进去，再补齐一句
-    await page.getByText('发票缺失', { exact: true }).click()
+    await backSheet.getByText('发票缺失', { exact: true }).click()
     await expect(box).toHaveValue(/发票缺失/)
     await box.fill('发票缺失，且金额与附件不符，请补充后重新提交')
-    await page.getByText('确认退回').click()
+    await backSheet.getByText('确认退回').click()
     await expect(page.getByText('已退回')).toBeVisible({ timeout: 10_000 })
 
     // 回到列表，按「已退回」找回这张单，详情里应能看到原因
@@ -85,8 +87,30 @@ test.describe('审批与单据', () => {
     await page.locator(CARD).filter({ hasText: no }).first().click()
     await page.waitForURL(/pages\/approve\/detail/, { timeout: 20_000 })
 
-    await expect(page.getByText('退回原因')).toBeVisible()
+    await expect(page.getByText('退回原因', { exact: true })).toBeVisible()
     await expect(page.getByText(/请补充后重新提交/).first()).toBeVisible()
+  })
+
+  test('未填写原因：一键补上，申请人侧不出现该按钮', async ({ page }) => {
+    // workflow-8：已退回、且种子数据里没记原因
+    await page.goto('pages/approve/detail?id=workflow-8', { waitUntil: 'networkidle' })
+
+    await expect(page.getByText('未填写')).toBeVisible()
+    await page.getByText('一键补原因').click()
+
+    // 弹层里已经带好一条可直接用的原因
+    const box = page.getByPlaceholder('请说明退回原因，申请人会看到')
+    await expect(box).toHaveValue(/重新提交/)
+
+    await page.getByText('保存原因').click()
+    await expect(page.getByText('已补充退回原因')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('未填写')).toHaveCount(0)
+    await expect(page.getByText('一键补原因')).toHaveCount(0)
+
+    // 申请人视角只能看，不能替审批人补原因
+    await page.goto('pages/apply/detail?id=workflow-8', { waitUntil: 'networkidle' })
+    await expect(page.getByText('退回原因', { exact: true })).toBeVisible()
+    await expect(page.getByText('一键补原因')).toHaveCount(0)
   })
 
   test('我的申请：按单据类型筛选', async ({ page }) => {

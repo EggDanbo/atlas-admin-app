@@ -550,6 +550,21 @@ export function respond(method: AlovaMethodLike, elements?: { data?: any }): any
     return workflowList(params, 'approve')
   if (path.includes('workflow/approve/get'))
     return workflowDetail(params)
+  if (path.includes('workflow/approve/supplement')) {
+    const row = WORKFLOW_ITEMS.find(r => r.id === String(params.id || ''))
+    if (!row)
+      return resultError('单据不存在')
+    if (row.status !== '已退回')
+      return resultError('只有已退回的单据能补原因')
+    const remark = String(params.remark || '').trim()
+    if (!remark)
+      return resultError('请填写退回原因')
+    const target = row as Record<string, any>
+    target.reject_reason = remark
+    target.reject_by = DEMO_USER.name
+    target.reject_time = hhmm()
+    return resultSuccess('已补充')
+  }
   if (path.includes('workflow/approve/process')) {
     const id = String(params.id || '')
     const action = String(params.action || 'pass')

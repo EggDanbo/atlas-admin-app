@@ -273,6 +273,8 @@
 
 .sheet-body {
   padding: 12px 28px 0;
+  /* 文案长了也能滚，别把保存按钮顶出屏幕 */
+  overflow-y: auto;
 }
 
 .sheet-label {
@@ -282,14 +284,10 @@
 
 .sheet-input {
   width: 100%;
-  min-height: 160px;
   margin-top: 14px;
   padding: 20px;
   border-radius: 16px;
   background-color: #f7f8fc;
-  font-size: 26px;
-  line-height: 1.5;
-  color: #1c1c2e;
   box-sizing: border-box;
 }
 
@@ -360,7 +358,24 @@
   color: #ef8f8f;
 }
 
+.reject-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reject-fill {
+  flex-shrink: 0;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background-color: #fff;
+  border: 1px solid #fca5a5;
+  font-size: 21px;
+  color: #dc2626;
+}
+
 .reject-text {
+  flex: 1;
   display: block;
   margin-top: 12px;
   font-size: 24px;

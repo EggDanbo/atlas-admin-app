@@ -56,7 +56,7 @@ test.describe('我的申请 · 全部申请单据', () => {
         continue
       await card.click()
       await page.waitForURL(/pages\/apply\/detail/, { timeout: 20_000 })
-      await expect(page.getByText('退回原因')).toBeVisible()
+      await expect(page.getByText('退回原因', { exact: true })).toBeVisible()
       const reason = page.locator('[class*="BillDetail-module__reject-text___"]').first()
       await expect(reason).not.toHaveText('')
       await page.goBack()

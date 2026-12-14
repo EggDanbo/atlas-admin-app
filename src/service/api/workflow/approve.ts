@@ -25,6 +25,14 @@ export default {
     return request.Post<Service.Result<string>>(`${url}/process`, data)
   },
   /**
+   * 补充退回原因
+   *
+   * 退回时没写原因的单据，后续补一条，不改单据状态
+   */
+  supplement: (data: Recordable) => {
+    return request.Post<Service.Result<string>>(`${url}/supplement`, data)
+  },
+  /**
    * 一键审批
    * @param data 请求数据
    */
