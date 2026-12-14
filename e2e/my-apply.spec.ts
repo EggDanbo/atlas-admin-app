@@ -44,6 +44,26 @@ test.describe('我的申请 · 全部申请单据', () => {
       await expect(tags.nth(i)).toHaveText('已退回')
   })
 
+  test('各类型已退回单据都带退回原因', async ({ page }) => {
+    await page.locator('[data-role="filter-trigger"]').first().click()
+    await page.locator('[data-role="filter-option"]', { hasText: '已退回' }).click()
+    await expect(page.locator(CARD).first()).toBeVisible({ timeout: 15_000 })
+
+    // 费用 / 人事 / 档案各挑一张，详情里都要有原因，而不是只有本次会话里退回的那张
+    for (const category of ['费用', '人事', '档案']) {
+      const card = page.locator(CARD).filter({ hasText: category }).first()
+      if (!await card.count())
+        continue
+      await card.click()
+      await page.waitForURL(/pages\/apply\/detail/, { timeout: 20_000 })
+      await expect(page.getByText('退回原因')).toBeVisible()
+      const reason = page.locator('[class*="BillDetail-module__reject-text___"]').first()
+      await expect(reason).not.toHaveText('')
+      await page.goBack()
+      await expect(page.locator(CARD).first()).toBeVisible({ timeout: 15_000 })
+    }
+  })
+
   test('详情展示基本信息与审批流程', async ({ page }) => {
     await page.locator(CARD).first().click()
     await page.waitForURL(/pages\/apply\/detail/, { timeout: 20_000 })

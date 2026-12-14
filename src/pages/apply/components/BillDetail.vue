@@ -179,7 +179,7 @@ async function submit() {
       </SpCard>
 
       <!-- 退回原因：被退回的单据单独拎出来，不埋在流程节点里 -->
-      <view v-if="detail.status === '已退回' && detail.reject_reason" :class="styles.reject">
+      <view v-if="detail.status === '已退回'" :class="styles.reject">
         <view :class="styles['reject-head']">
           <text :class="styles['reject-title']">
             退回原因
@@ -189,7 +189,7 @@ async function submit() {
           </text>
         </view>
         <text :class="styles['reject-text']">
-          {{ detail.reject_reason }}
+          {{ detail.reject_reason || '审批人未填写退回原因' }}
         </text>
       </view>
 
