@@ -267,7 +267,6 @@ function workflowList(params: Record<string, any>, mode: 'apply' | 'approve') {
     const kw = String(params.filter).toLowerCase()
     rows = rows.filter(r => `${r.biz_no}${r.biz_title}${r.user_name}`.toLowerCase().includes(kw))
   }
-  rows.forEach(row => ensureRejectReason(row))
   return paged(rows, params)
 }
 
@@ -288,29 +287,6 @@ function hhmm(offsetMinutes = 0) {
  */
 const APPROVAL_NOTES = new Map<string, { action: string, remark: string, time: string }>()
 
-/**
- * 退回原因默认值
- *
- * 种子数据里的「已退回」单据只有状态，没有原因 —— 那是历史数据，谁退回的、
- * 为什么退回都没记。演示时点开一片空白，看起来像详情漏了字段。
- * 这里按单据类别给一条贴近业务的默认原因，真实处理过的单据用实际填写的覆盖。
- */
-const REJECT_REASONS: Record<string, string> = {
-  费用: '发票缺失或金额与附件不符，请补充凭证后重新提交',
-  资产: '领用部门与资产编号填写不完整，请补齐后重新提交',
-  人事: '请假天数与排班冲突，请调整后重新提交',
-  档案: '借阅用途与归还日期未填写，请补充后重新提交',
-}
-
-function ensureRejectReason(row: Record<string, any>) {
-  if (row.status !== '已退回' || row.reject_reason)
-    return row
-  row.reject_reason = REJECT_REASONS[String(row.biz_category)] || '资料不完整，请补充后重新提交'
-  row.reject_by = '林知远'
-  row.reject_time = row.utime || row.ctime
-  return row
-}
-
 /** 根据单据状态生成审批流节点 */
 function buildFlow(row: Record<string, any>) {
   const status = row.status as string
@@ -320,7 +296,7 @@ function buildFlow(row: Record<string, any>) {
   const remarks = [
     '发起申请，等待审批',
     // 已退回时用单据上记的原因，避免「原因块」与「流程节点」各说各话
-    status === '已退回' ? (String(row.reject_reason || '') || '资料不完整，请补充后重新提交') : '情况属实，同意',
+    status === '已退回' ? String(row.reject_reason || '') : '情况属实，同意',
     '票据齐全，同意支付',
     '流程结束，已归档',
   ]
@@ -357,7 +333,6 @@ function buildFlow(row: Record<string, any>) {
 function workflowDetail(params: Record<string, any>) {
   const id = String(params.id || '')
   const row = WORKFLOW_ITEMS.find(r => r.id === id || r.biz_id === id) || WORKFLOW_ITEMS[0]
-  ensureRejectReason(row)
   const steps = buildFlow(row)
   const note = APPROVAL_NOTES.get(row.id)
   if (note) {

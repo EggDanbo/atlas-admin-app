@@ -366,6 +366,12 @@
   font-size: 24px;
   line-height: 1.6;
   color: #7f1d1d;
+
+  /* 没填原因：灰一点，一眼看出是空缺而不是内容 */
+  &--empty {
+    color: #b45309;
+    font-style: italic;
+  }
 }
 
 /* 常用退回原因 */

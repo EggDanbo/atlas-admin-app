@@ -249,9 +249,19 @@ function fmt(offsetDays: number, hour = 9): string {
 }
 
 /** 工作流待办/已办 */
+/** 历史退回单据的常见原因，按单据类别给一句 */
+const REJECT_TEXTS: Record<string, string> = {
+  费用: '发票缺失，请补充后重新提交',
+  资产: '领用部门填写有误，请核对后重新提交',
+  人事: '请假天数与排班冲突，请调整后重新提交',
+  档案: '借阅用途未说明，请补充后重新提交',
+}
+
 export const WORKFLOW_ITEMS = Array.from({ length: 26 }).map((_, i) => {
   const biz = BIZ_ROUTES[i % BIZ_ROUTES.length]
   const statusIndex = i % 4
+  // 历史退回单据里本来就有一部分没记原因：留一半空着，正好演示「未填写」
+  const hasRejectReason = statusIndex === 3 && i % 8 === 3
   return {
     id: `workflow-${i + 1}`,
     biz_id: `${biz.route}-${(i % 20) + 1}`,
@@ -269,6 +279,9 @@ export const WORKFLOW_ITEMS = Array.from({ length: 26 }).map((_, i) => {
     ctime: fmt(i),
     utime: statusIndex === 0 ? null : fmt(i, 15),
     types: statusIndex === 0 ? 0 : 1,
+    reject_reason: hasRejectReason ? (REJECT_TEXTS[biz.category] || '资料不完整，请补充后重新提交') : '',
+    reject_by: hasRejectReason ? '林知远' : '',
+    reject_time: hasRejectReason ? fmt(i, 15) : '',
   }
 })
 

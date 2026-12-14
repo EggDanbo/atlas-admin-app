@@ -185,11 +185,11 @@ async function submit() {
             退回原因
           </text>
           <text :class="styles['reject-meta']">
-            {{ detail.reject_by || '审批人' }} · {{ detail.reject_time || '—' }}
+            {{ detail.reject_by ? `${detail.reject_by} · ${detail.reject_time || '—'}` : '未记录处理人' }}
           </text>
         </view>
-        <text :class="styles['reject-text']">
-          {{ detail.reject_reason || '审批人未填写退回原因' }}
+        <text :class="[styles['reject-text'], !detail.reject_reason && styles['reject-text--empty']]">
+          {{ detail.reject_reason || '未填写' }}
         </text>
       </view>
 
@@ -216,7 +216,10 @@ async function submit() {
             <text v-if="step.handler" :class="styles['step-handler']">
               {{ step.handler }}
             </text>
-            <text v-if="step.remark" :class="[styles['step-remark'], step.state === 'error' && styles['step-remark--error']]">
+            <text
+              v-if="step.remark && step.remark !== detail.reject_reason"
+              :class="[styles['step-remark'], step.state === 'error' && styles['step-remark--error']]"
+            >
               {{ step.remark }}
             </text>
           </view>
